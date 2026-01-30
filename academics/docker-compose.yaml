@@ -1,0 +1,54 @@
+services:
+  db:
+    image: bitnami/postgresql
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=${DB_USER}
+      - POSTGRES_PASSWORD=${DB_PASS}
+      - POSTGRES_DB=${DB_NAME}
+
+  smtp:
+    image: ghusta/fakesmtp
+    ports:
+      - "2525:25"
+
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    # Para sistemas sem GPU, remover o bloco deploy acima
+
+  webserver:
+    build: .
+    ports:
+      - "8080:8080"
+      - "9990:9990"
+    environment:
+      - DATASOURCE_JNDI
+      - DATASOURCE_NAME
+      - DB_USER
+      - DB_PASS
+      - DB_HOST
+      - DB_PORT
+      - DB_NAME
+      - WILDFLY_ADMIN_PASSWORD
+      - POSTGRES_DRIVER_VERSION
+      - OLLAMA_HOST=ollama
+      - OLLAMA_PORT=11434
+    depends_on:
+      - db
+      - smtp
+      - ollama
+
+volumes:
+  ollama_data:

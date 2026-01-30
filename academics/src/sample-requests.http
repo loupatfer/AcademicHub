@@ -1,0 +1,571 @@
+###############################################################################
+#                           ACADEMICS API - SAMPLE REQUESTS
+#                       Plataforma de Gestão de Publicações Científicas
+###############################################################################
+
+###############################################################################
+# AUTENTICAÇÃO
+###############################################################################
+
+### [AUTH-01] Login - Obter JWT Token
+# Faz login e obtém um token JWT para usar nos outros endpoints
+POST http://localhost:8080/academics/api/auth/login
+Content-Type: application/json
+Accept: application/json
+
+{
+  "username": "colab11",
+  "password": "password123"
+}
+
+> {%
+client.global.set("auth_token", response.body);
+%}
+
+### [AUTH-02] Obter Utilizador Autenticado
+# Retorna os dados do utilizador atualmente autenticado
+GET http://localhost:8080/academics/api/auth/user
+Accept: application/json
+Authorization: Bearer {{auth_token}}
+
+### [AUTH-03] EP02 - Pedir Recuperação de Password
+# Envia um email com token de recuperação. Retorna sempre 204 (segurança).
+# Nota: Mesmo que o email não exista, retorna 204 para prevenir enumeração de utilizadores.
+POST http://localhost:8080/academics/api/auth/forgot-password
+Content-Type: application/json
+
+{
+  "email": "super@centro.pt"
+}
+
+### [AUTH-04] EP02 - Pedir Recuperação (Email Inexistente)
+# Teste de segurança: deve retornar 204 mesmo para emails que não existem
+POST http://localhost:8080/academics/api/auth/forgot-password
+Content-Type: application/json
+
+{
+  "email": "emailquenaoexiste@example.com"
+}
+
+### [AUTH-05] EP03 - Redefinir Password com Token
+# Usa o token recebido por email para definir nova password
+# NOTA: Substitui o token pelo recebido no email após executar AUTH-03
+POST http://localhost:8080/academics/api/auth/reset-password
+Content-Type: application/json
+
+{
+  "token": "bfed0446-f19c-4906-b476-b4ceeea22236",
+  "newPassword": "NovaPasswordSegura123"
+}
+
+### [AUTH-06] EP03 - Redefinir Password com Token Inválido
+# Teste de erro: token inválido deve retornar 400 Bad Request
+POST http://localhost:8080/academics/api/auth/reset-password
+Content-Type: application/json
+
+{
+  "token": "token-invalido-123",
+  "newPassword": "NovaPassword456"
+}
+
+###############################################################################
+# UTILIZADORES (Colaboradores)
+###############################################################################
+
+### [USER-01] Listar Todos os Colaboradores
+# Requer: Role Responsible ou Administrator
+GET http://localhost:8080/academics/api/users
+Accept: application/json
+Authorization: Bearer {{auth_token}}
+
+### [USER-02] Obter Colaborador por Username
+# Requer: Role Responsible ou Administrator
+GET http://localhost:8080/academics/api/users/superadmin
+Accept: application/json
+Authorization: Bearer {{auth_token}}
+
+### [USER-03] Criar Novo Colaborador
+# Requer: Role Responsible ou Administrator
+POST http://localhost:8080/academics/api/users
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "username": "joao.investigador",
+  "password": "password123",
+  "name": "João Investigador",
+  "email": "joao.investigador@centro.pt"
+}
+
+### [USER-04] Atualizar Colaborador
+# Requer: Role Responsible ou Administrator
+PUT http://localhost:8080/academics/api/users/colab11/edit
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "name": "João A. Investigador",
+  "email": "joao.a.investigador@centro.pt"
+}
+
+### [USER-05] Obter Publicações de um Utilizador
+# Requer: Role Responsible ou Administrator
+GET http://localhost:8080/academics/api/users/youtuber/publication
+Accept: application/json
+Authorization: Bearer {{auth_token}}
+
+### [USER-06] Enviar Email a Utilizador
+# Requer: Role Responsible ou Administrator
+POST http://localhost:8080/academics/api/users/youtuber/email
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "subject": "Novidades na Tag Projeto X",
+  "body": "Há novidades na tag Projeto X! Uma nova publicação foi adicionada."
+}
+
+###############################################################################
+# PUBLICAÇÕES
+###############################################################################
+
+### [PUB-01] Listar Publicações with query
+# Return the publications with queries and paginate
+#coloquei o mine
+GET http://localhost:8080/academics/api/publications?scientificArea=Biologia
+Accept: application/json
+Authorization: Bearer {{auth_token}}
+
+### [PUB-02] Upload de Publicação (PDF/ZIP)
+# Faz upload de um ficheiro (publicação científica)
+POST http://localhost:8080/academics/api/publications/upload
+Authorization: Bearer {{auth_token}}
+Content-Type: multipart/form-data; boundary=boundary
+
+--boundary
+Content-Disposition: form-data; name="file"; filename="artigo_ciencia_dados.pdf"
+Content-Type: application/pdf
+
+[Conteúdo do ficheiro PDF aqui]
+--boundary--
+
+### [PUB-03] Download de Publicação
+# Download de uma publicação pelo ID
+GET http://localhost:8080/academics/api/publications/download/1
+Authorization: Bearer {{auth_token}}
+
+
+### [PUB-04] Listar todas publicações com filtros
+# Lista as publicações com filtros
+GET http://localhost:8080/academics/api/publications?size=4&sort_by=createdAt&order=desc
+Accept: application/json
+Authorization: Bearer {{auth_token}}
+
+### [PUB-05] Make a publication visible
+#
+PATCH http://localhost:8080/academics/api/publications/1/visibility
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "visible": true
+}
+
+### [PUB-06] Makes a publication invisible
+#
+PATCH http://localhost:8080/academics/api/publications/1/visibility
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "visible": false
+}
+
+### [PUB-07] Visualizar os metadados de publicação
+# See a publication metadata by his id
+GET http://localhost:8080/academics/api/publications/1
+Accept: application/json
+Authorization: Bearer {{auth_token}}
+
+### [PUB-08] Edit metadata of a publication
+# Edit some of the metadata of a publication
+PUT http://localhost:8080/academics/api/publications/1
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "title": "Some advances in tecnologies"
+}
+
+### [PUB-09} Get history of changes of a publication
+# Get the history of the publication changes
+GET http://localhost:8080/academics/api/publications/1/history
+Accept: application/json
+Authorization: Bearer {{auth_token}}
+
+###############################################################################
+# TAGS NAS PUBLICAÇÕES
+###############################################################################
+
+### [PUB-TAG-01] Adicionar Tag a Publicação
+# Associa uma tag existente a uma publicação
+POST http://localhost:8080/academics/api/publications/1/tags
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "id": 7
+}
+
+### [PUB-TAG-02] Listar Tags de uma Publicação
+# Obtém todas as tags associadas a uma publicação
+GET http://localhost:8080/academics/api/publications/1/tags
+Accept: application/json
+Authorization: Bearer {{auth_token}}
+
+### [PUB-TAG-03] Remover Tag de Publicação
+# Remove a associação entre uma tag e uma publicação
+DELETE http://localhost:8080/academics/api/publications/1/tags/1
+Accept: application/json
+Authorization: Bearer {{auth_token}}
+
+###############################################################################
+# RATINGS NAS PUBLICAÇÕES
+###############################################################################
+
+### [PUB-RAT-01] Atribuir/Atualizar Rating a Publicação
+# Atribui 1 a 5 estrelas a uma publicação (cada utilizador só pode dar 1 rating por publicação)
+PUT http://localhost:8080/academics/api/publications/1/rating
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "value": 4
+}
+
+### [PUB-RAT-02] Ver o Meu Rating numa Publicação
+# Obtém o rating que o utilizador autenticado deu a uma publicação
+GET http://localhost:8080/academics/api/publications/1/rating
+Accept: application/json
+Authorization: Bearer {{auth_token}}
+
+###############################################################################
+# COMENTÁRIOS NAS PUBLICAÇÕES
+###############################################################################
+
+### [PUB-COM-01] Adicionar Comentário a Publicação
+# Adiciona um comentário a uma publicação
+POST http://localhost:8080/academics/api/publications/1/comments
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "text": "NO PEWDIEPIE DONT MAKE THAT INDIAN SHOW THAT SIGN"
+}
+
+### [PUB-COM-02] Listar Comentários de uma Publicação
+# Obtém todos os comentários de uma publicação
+GET http://localhost:8080/academics/api/publications/1/comments
+Accept: application/json
+Authorization: Bearer {{auth_token}}
+
+### [PUB-COM-03] Apagar Comentário de uma Publicação
+# Remove um comentário pelo ID
+DELETE http://localhost:8080/academics/api/publications/1/comments/1
+Accept: application/json
+Authorization: Bearer {{auth_token}}
+
+### [PUB-COM-04] Tornar Comentário de uma Publicação Visible
+# Torna um comentário visivel pelo ID
+PATCH http://localhost:8080/academics/api/publications/1/comments/1/visibility
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "visible": true
+}
+
+### [PUB-COM-05] Tornar Comentário de uma Publicação Invisible
+# Torna um comentário invisivel pelo ID
+PATCH http://localhost:8080/academics/api/publications/1/comments/1/visibility
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "visible": false
+}
+
+### [PUB-COM-06] Disable comments in a publication
+# Disables comments in a publication
+PATCH http://localhost:8080/academics/api/publications/1/disable
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "disable": true
+}
+
+### [PUB-COM-07] Enable comments in a publication
+# Enables comments in a publication
+PATCH http://localhost:8080/academics/api/publications/1/disable
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "disable": false
+}
+
+###############################################################################
+# TAGS (Gestão)
+###############################################################################
+
+### [TAG-01] Listar Todas as Tags
+# Endpoint público - não requer autenticação
+GET http://localhost:8080/academics/api/tags
+Accept: application/json
+
+### [TAG-02] Pesquisar Tags por Nome
+# Filtra tags pelo nome (ex: "Cienc" retorna "Ciência de Dados", etc.)
+GET http://localhost:8080/academics/api/tags?q=Cie
+Accept: application/json
+
+### [TAG-03] Criar Nova Tag
+# Requer: Role Administrator
+POST http://localhost:8080/academics/api/tags
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "name": "Projeto X"
+}
+
+### [TAG-04] Criar Tag - Ciência de Dados
+# Requer: Role Administrator
+POST http://localhost:8080/academics/api/tags
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "name": "Ciência de Dados"
+}
+
+### [TAG-05] Criar Tag - Ciência dos Materiais
+# Requer: Role Administrator
+POST http://localhost:8080/academics/api/tags
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "name": "Ciência dos Materiais"
+}
+
+### [TAG-06] Apagar Tag - Ciência dos Materiais
+# Requer: Role Administrator
+DELETE http://localhost:8080/academics/api/tags/4
+Authorization: Bearer {{auth_token}}
+
+###############################################################################
+# SUBSCRIÇÕES
+###############################################################################
+
+### [SUB-01] Get subscriptions of the user logon
+#
+GET http://localhost:8080/academics/api/subscriptions
+Accept: application/json
+Authorization: Bearer {{auth_token}}
+
+
+### [SUB-02] Post subscription of the user logon
+#
+POST http://localhost:8080/academics/api/subscriptions
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "id": 1
+}
+
+### [SUB-03] Delete Tag from subscription
+#
+DELETE http://localhost:8080/academics/api/subscriptions/1
+Authorization: Bearer {{auth_token}}
+
+### [UPUB-01] Upload de Publicação (PDF/ZIP)
+# Faz upload de um ficheiro (publicação científica)
+POST http://localhost:8080/academics/api/publications/upload
+Authorization: Bearer {{auth_token}}
+Content-Type: multipart/form-data; boundary=boundary
+
+--boundary
+Content-Disposition: form-data; name="file"; filename="artigo_ciencia_pussy.pdf"
+Content-Type: application/pdf
+
+[Conteúdo do ficheiro PDF aqui]
+--boundary--
+
+### [UPUB-02] Upload de Publicação (PDF/ZIP)
+# Faz upload de um ficheiro (publicação científica)
+POST http://localhost:8080/academics/api/publications/upload
+Authorization: Bearer {{auth_token}}
+Content-Type: multipart/form-data; boundary=boundary
+
+--boundary
+Content-Disposition: form-data; name="file"; filename="artigo_ciencia_trouble.pdf"
+Content-Type: application/pdf
+
+[Conteúdo do ficheiro PDF aqui]
+--boundary--
+
+
+###############################################################################
+# ADMINISTRAÇÃO (Apenas para Administrators)
+###############################################################################
+
+### [ADMIN-01] Listar Todos os Utilizadores
+# Retorna todos os utilizadores do sistema com role e status
+GET http://localhost:8080/academics/api/admin/users
+Accept: application/json
+Authorization: Bearer {{auth_token}}
+
+### [ADMIN-02] Listar Utilizadores por Role
+# Filtrar por: collaborator, responsible, administrator
+GET http://localhost:8080/academics/api/admin/users?role=collaborator
+Accept: application/json
+Authorization: Bearer {{auth_token}}
+
+### [ADMIN-03] Ver Detalhes de Um Utilizador
+GET http://localhost:8080/academics/api/admin/users/colab1
+Accept: application/json
+Authorization: Bearer {{auth_token}}
+
+### [ADMIN-04] EP07 - Atualizar Dados de Utilizador (apenas nome e email)
+# Atualiza nome e email sem alterar o role
+PUT http://localhost:8080/academics/api/admin/users/colab1
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "name": "Susan Fernandes Atualizada",
+  "email": "susan.fernandes.nova@centro.pt"
+}
+
+### [ADMIN-05] EP07 - Promover Colaborador para Responsável
+# Altera o role de Collaborator para Responsible
+PUT http://localhost:8080/academics/api/admin/users/colab1
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "name": "Susan Fernandes",
+  "email": "susan.fernandes@centro.pt",
+  "role": "Responsible"
+}
+
+### [ADMIN-06] EP07 - Promover para Administrador
+# Altera o role para Administrator
+PUT http://localhost:8080/academics/api/admin/users/colab1
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "name": "Susan Fernandes",
+  "email": "susan.fernandes@centro.pt",
+  "role": "Administrator"
+}
+
+### [ADMIN-07] EP07 - Despromover para Colaborador
+# Altera o role de volta para Collaborator
+PUT http://localhost:8080/academics/api/admin/users/colab1
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "name": "Susan Fernandes",
+  "email": "susan.fernandes@centro.pt",
+  "role": "Collaborator"
+}
+
+### [ADMIN-08] EP07 - Teste Role Inválido (deve falhar com 400)
+# Tenta usar um role inválido - espera-se erro 400 Bad Request
+PUT http://localhost:8080/academics/api/admin/users/colab1
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "name": "Susan Fernandes",
+  "email": "susan.fernandes@centro.pt",
+  "role": "RoleQueNaoExiste"
+}
+
+### [ADMIN-09] Ativar Utilizador
+# Reativa uma conta desativada
+PATCH http://localhost:8080/academics/api/admin/users/susfer/activate
+Accept: application/json
+Authorization: Bearer {{auth_token}}
+
+### [ADMIN-10] Desativar Utilizador
+# Suspende a conta (não pode fazer login)
+PATCH http://localhost:8080/academics/api/admin/users/susfer/deactivate
+Accept: application/json
+Authorization: Bearer {{auth_token}}
+
+### [ADMIN-11] Eliminar Utilizador Permanentemente
+# CUIDADO: Esta ação é irreversível!
+DELETE http://localhost:8080/academics/api/admin/users/novocolaborador
+Accept: application/json
+Authorization: Bearer {{auth_token}}
+
+### [ADMIN-12] Ver Histórico/Atividade de Um Utilizador
+GET http://localhost:8080/academics/api/admin/users/susfer/activity
+Accept: application/json
+Authorization: Bearer {{auth_token}}
+
+### [ADMIN-13] Ver Todos os Audit Logs
+GET http://localhost:8080/academics/api/admin/audit-logs
+Accept: application/json
+Authorization: Bearer {{auth_token}}
+
+### [ADMIN-14] Ver Estatísticas do Sistema
+GET http://localhost:8080/academics/api/admin/stats
+Accept: application/json
+Authorization: Bearer {{auth_token}}
+
+### [ADMIN-15] Criar utilizador
+POST http://localhost:8080/academics/api/admin/users
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "username": "novocolaborador",
+  "name": "Novo Colaborador",
+  "email": "teste2@mail.pt",
+  "role": "Collaborator"
+}
+###[AI-01]
+POST http://localhost:8080/academics/api/publications/31/ai/generate-summary
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+### [AI-14] Ver Estatísticas do Sistema
+GET http://localhost:8080/academics/api/publications/31/ai/summary
+Accept: application/json
+Authorization: Bearer {{auth_token}}
+
+####
+GET http://localhost:8080/academics/api/publications/31/summary
+Accept: application/json
+Authorization: Bearer {{auth_token}}
+
+###############################################################################
+# CENÁRIO DE TESTE COMPLETO
+# Execute na seguinte ordem para testar o fluxo completo:
+# 1. AUTH-01 (Login)
+# 2. TAG-03, TAG-04, TAG-05 (Criar Tags)
+# 3. USER-03 (Criar Colaborador)
+# 4. PUB-02 (Upload Publicação)
+# 5. PUB-TAG-01 (Adicionar Tag à Publicação)
+# 6. PUB-COM-01 (Comentar Publicação)
+# 7. PUB-COM-02 (Ver Comentários)
+# 8. USER-06 (Enviar Email de Notificação)
+###############################################################################
+

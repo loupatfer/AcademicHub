@@ -1,0 +1,607 @@
+@import "tailwindcss";
+
+/* ============================================
+   BRUTALIST POST-SOVIET DESIGN SYSTEM
+   ============================================
+   A minimalistic, industrial aesthetic inspired
+   by Soviet-era architecture and typography.
+   Clean, functional, and unapologetically stark.
+   ============================================ */
+
+/* Custom Theme Variables */
+@theme {
+  /* Color Palette - Concrete & Rust */
+  --color-concrete-50: #FAFAF9;
+  --color-concrete-100: #F5F5F0;
+  --color-concrete-200: #E8E8E3;
+  --color-concrete-300: #D4D4CF;
+  --color-concrete-400: #A8A8A3;
+  --color-concrete-500: #8B8B85;
+  --color-concrete-600: #6B6B65;
+  --color-concrete-700: #4A4A45;
+  --color-concrete-800: #2A2A25;
+  --color-concrete-900: #1A1A15;
+  --color-concrete-950: #0D0D0A;
+
+  /* Accent - Industrial Rust */
+  --color-rust-50: #FDF6F3;
+  --color-rust-100: #FAE8E0;
+  --color-rust-200: #F5CFC0;
+  --color-rust-300: #EDAE95;
+  --color-rust-400: #E28560;
+  --color-rust-500: #D4663D;
+  --color-rust-600: #A65D3F;
+  --color-rust-700: #8A4A33;
+  --color-rust-800: #723D2D;
+  --color-rust-900: #5F3528;
+  --color-rust-950: #331912;
+
+  /* Semantic Colors */
+  --color-success: #4A6B4A;
+  --color-warning: #8B7355;
+  --color-danger: #8B4A4A;
+  --color-info: #4A5A6B;
+
+  /* Typography - Industrial Monospace */
+  --font-mono: "JetBrains Mono", "Fira Code", "SF Mono", "Consolas", monospace;
+  --font-sans: "Inter", "Helvetica Neue", "Arial", sans-serif;
+
+  /* Spacing Scale */
+  --spacing-18: 4.5rem;
+  --spacing-88: 22rem;
+  --spacing-128: 32rem;
+
+  /* Border Width */
+  --border-width-3: 3px;
+
+  /* Animation */
+  --animate-fade-in: fade-in 0.2s ease-out;
+  --animate-slide-up: slide-up 0.3s ease-out;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slide-up {
+  from { 
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to { 
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Base Styles */
+@layer base {
+  html {
+    @apply antialiased;
+    font-feature-settings: "kern" 1, "liga" 1;
+  }
+
+  body {
+    @apply bg-concrete-100 text-concrete-900 font-sans;
+    @apply selection:bg-rust-500 selection:text-concrete-50;
+  }
+
+  /* Typography Hierarchy */
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-mono font-bold tracking-tight;
+    @apply text-concrete-900;
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
+  }
+
+  h1 { @apply text-4xl md:text-5xl lg:text-6xl; }
+  h2 { @apply text-3xl md:text-4xl; }
+  h3 { @apply text-2xl md:text-3xl; }
+  h4 { @apply text-xl md:text-2xl; }
+  h5 { @apply text-lg md:text-xl; }
+  h6 { @apply text-base md:text-lg; }
+
+  p {
+    @apply text-concrete-700 leading-relaxed;
+  }
+
+  a {
+    @apply text-rust-600 hover:text-rust-700 transition-colors duration-150;
+    @apply underline decoration-rust-300 underline-offset-2;
+    @apply hover:decoration-rust-500;
+  }
+
+  /* Form Elements Base */
+  input, textarea, select {
+    @apply bg-concrete-50 border-2 border-concrete-400;
+    @apply text-concrete-900 placeholder:text-concrete-500;
+    @apply focus:border-concrete-900 focus:outline-none;
+    @apply transition-colors duration-150;
+  }
+
+  /* Scrollbar Styling */
+  ::-webkit-scrollbar {
+    @apply w-2 h-2;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-concrete-200;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-concrete-500 hover:bg-concrete-600;
+  }
+}
+
+/* Component Layer */
+@layer components {
+  /* Button Base Styles - expanded inline to avoid @apply with custom classes */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2;
+    @apply px-6 py-3 font-mono font-bold text-sm uppercase tracking-wide;
+    @apply border-2 border-concrete-900;
+    @apply transition-all duration-150 ease-out;
+    @apply focus:outline-none focus:ring-2 focus:ring-concrete-900 focus:ring-offset-2 focus:ring-offset-concrete-100;
+    @apply disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply cursor-pointer select-none;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2;
+    @apply px-6 py-3 font-mono font-bold text-sm uppercase tracking-wide;
+    @apply border-2 border-concrete-900;
+    @apply transition-all duration-150 ease-out;
+    @apply focus:outline-none focus:ring-2 focus:ring-concrete-900 focus:ring-offset-2 focus:ring-offset-concrete-100;
+    @apply disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply cursor-pointer select-none;
+    @apply bg-concrete-900 text-concrete-50;
+    @apply hover:bg-concrete-800 hover:border-concrete-800;
+    @apply active:bg-concrete-950;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2;
+    @apply px-6 py-3 font-mono font-bold text-sm uppercase tracking-wide;
+    @apply border-2 border-concrete-900;
+    @apply transition-all duration-150 ease-out;
+    @apply focus:outline-none focus:ring-2 focus:ring-concrete-900 focus:ring-offset-2 focus:ring-offset-concrete-100;
+    @apply disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply cursor-pointer select-none;
+    @apply bg-concrete-50 text-concrete-900;
+    @apply hover:bg-concrete-200;
+    @apply active:bg-concrete-300;
+  }
+
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2;
+    @apply px-6 py-3 font-mono font-bold text-sm uppercase tracking-wide;
+    @apply border-2 border-danger;
+    @apply transition-all duration-150 ease-out;
+    @apply focus:outline-none focus:ring-2 focus:ring-concrete-900 focus:ring-offset-2 focus:ring-offset-concrete-100;
+    @apply disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply cursor-pointer select-none;
+    @apply bg-danger text-concrete-50;
+    @apply hover:bg-rust-800 hover:border-rust-800;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2;
+    @apply px-6 py-3 font-mono font-bold text-sm uppercase tracking-wide;
+    @apply border-2 border-transparent;
+    @apply transition-all duration-150 ease-out;
+    @apply focus:outline-none focus:ring-2 focus:ring-concrete-900 focus:ring-offset-2 focus:ring-offset-concrete-100;
+    @apply disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply cursor-pointer select-none;
+    @apply bg-transparent text-concrete-700;
+    @apply hover:bg-concrete-200 hover:border-concrete-200;
+  }
+
+  .btn-sm {
+    @apply px-4 py-2 text-xs;
+  }
+
+  .btn-lg {
+    @apply px-8 py-4 text-base;
+  }
+
+  /* Input Variants */
+  .input {
+    @apply w-full px-4 py-3 font-sans text-base;
+    @apply bg-concrete-50 border-2 border-concrete-400;
+    @apply focus:border-concrete-900;
+    @apply placeholder:text-concrete-500;
+  }
+
+  .input-error {
+    @apply border-danger focus:border-danger;
+  }
+
+  /* Card Component */
+  .card {
+    @apply bg-concrete-50 border-2 border-concrete-300;
+    @apply p-6;
+  }
+
+  .card-elevated {
+    @apply bg-concrete-50 border-2 border-concrete-300 p-6;
+    @apply shadow-[4px_4px_0px_0px] shadow-concrete-400;
+  }
+
+  /* Badge Component - base styles expanded */
+  .badge {
+    @apply inline-flex items-center px-3 py-1;
+    @apply font-mono text-xs font-bold uppercase tracking-wide;
+    @apply border-2;
+  }
+
+  .badge-default {
+    @apply inline-flex items-center px-3 py-1;
+    @apply font-mono text-xs font-bold uppercase tracking-wide;
+    @apply border-2;
+    @apply bg-concrete-200 text-concrete-700 border-concrete-400;
+  }
+
+  .badge-primary {
+    @apply inline-flex items-center px-3 py-1;
+    @apply font-mono text-xs font-bold uppercase tracking-wide;
+    @apply border-2;
+    @apply bg-concrete-900 text-concrete-50 border-concrete-900;
+  }
+
+  .badge-success {
+    @apply inline-flex items-center px-3 py-1;
+    @apply font-mono text-xs font-bold uppercase tracking-wide;
+    @apply border-2;
+    @apply bg-success text-concrete-50 border-success;
+  }
+
+  .badge-warning {
+    @apply inline-flex items-center px-3 py-1;
+    @apply font-mono text-xs font-bold uppercase tracking-wide;
+    @apply border-2;
+    @apply bg-warning text-concrete-50 border-warning;
+  }
+
+  .badge-danger {
+    @apply inline-flex items-center px-3 py-1;
+    @apply font-mono text-xs font-bold uppercase tracking-wide;
+    @apply border-2;
+    @apply bg-danger text-concrete-50 border-danger;
+  }
+
+  /* Alert Component - base styles expanded */
+  .alert {
+    @apply p-4 border-2 border-l-8 font-sans;
+  }
+
+  .alert-info {
+    @apply p-4 border-2 border-l-8 font-sans;
+    @apply bg-concrete-100 border-concrete-400 border-l-info text-concrete-800;
+  }
+
+  .alert-success {
+    @apply p-4 border-2 border-l-8 font-sans;
+    @apply bg-concrete-100 border-concrete-400 border-l-success text-concrete-800;
+  }
+
+  .alert-warning {
+    @apply p-4 border-2 border-l-8 font-sans;
+    @apply bg-concrete-100 border-concrete-400 border-l-warning text-concrete-800;
+  }
+
+  .alert-danger {
+    @apply p-4 border-2 border-l-8 font-sans;
+    @apply bg-concrete-100 border-concrete-400 border-l-danger text-concrete-800;
+  }
+
+  /* Table Styles */
+  .table {
+    @apply w-full border-collapse;
+  }
+
+  .table th {
+    @apply px-4 py-3 text-left font-mono text-xs font-bold uppercase tracking-wide;
+    @apply bg-concrete-200 text-concrete-700 border-2 border-concrete-300;
+  }
+
+  .table td {
+    @apply px-4 py-3 border-2 border-concrete-200;
+    @apply bg-concrete-50;
+  }
+
+  .table tr:hover td {
+    @apply bg-concrete-100;
+  }
+
+  /* Form Group */
+  .form-group {
+    @apply space-y-2;
+  }
+
+  .form-label {
+    @apply block font-mono text-sm font-bold uppercase tracking-wide text-concrete-700;
+  }
+
+  .form-error {
+    @apply text-sm text-danger font-medium;
+  }
+
+  .form-hint {
+    @apply text-sm text-concrete-500;
+  }
+
+  /* Divider */
+  .divider {
+    @apply border-t-2 border-concrete-300 my-6;
+  }
+
+  /* Container */
+  .container-brutal {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
+
+  /* Page Layout */
+  .page-header {
+    @apply mb-8 pb-6 border-b-2 border-concrete-300;
+  }
+
+  .page-title {
+    @apply text-3xl md:text-4xl font-mono font-bold uppercase tracking-tight;
+    @apply text-concrete-900;
+  }
+
+  .page-subtitle {
+    @apply mt-2 text-lg text-concrete-600;
+  }
+
+  /* Navigation - base styles expanded */
+  .nav-link {
+    @apply font-mono text-sm font-medium uppercase tracking-wide;
+    @apply text-concrete-600 no-underline;
+    @apply hover:text-concrete-900;
+    @apply transition-colors duration-150;
+  }
+
+  .nav-link-active {
+    @apply font-mono text-sm font-medium uppercase tracking-wide;
+    @apply no-underline;
+    @apply transition-colors duration-150;
+    @apply text-concrete-900;
+    @apply border-b-2 border-concrete-900;
+  }
+
+  /* Dropdown */
+  .dropdown {
+    @apply absolute mt-2 py-2 bg-concrete-50 border-2 border-concrete-400;
+    @apply shadow-[4px_4px_0px_0px] shadow-concrete-400;
+    @apply z-50 min-w-48;
+  }
+
+  .dropdown-item {
+    @apply block w-full px-4 py-2 text-left font-sans text-sm;
+    @apply text-concrete-700 hover:bg-concrete-200 hover:text-concrete-900;
+    @apply transition-colors duration-150;
+  }
+
+  /* Modal */
+  .modal-overlay {
+    @apply fixed inset-0 bg-concrete-900/70 z-40;
+    @apply flex items-center justify-center p-4;
+  }
+
+  .modal-content {
+    @apply bg-concrete-50 border-2 border-concrete-900;
+    @apply shadow-[8px_8px_0px_0px] shadow-concrete-900;
+    @apply w-full max-w-lg max-h-[90vh] overflow-auto;
+  }
+
+  .modal-header {
+    @apply px-6 py-4 border-b-2 border-concrete-300;
+    @apply flex items-center justify-between;
+  }
+
+  .modal-body {
+    @apply px-6 py-4;
+  }
+
+  .modal-footer {
+    @apply px-6 py-4 border-t-2 border-concrete-300;
+    @apply flex items-center justify-end gap-3;
+  }
+
+  /* Spinner */
+  .spinner {
+    @apply inline-block w-6 h-6 border-3 border-concrete-300;
+    @apply border-t-concrete-900 rounded-full animate-spin;
+  }
+
+  /* Star Rating */
+  .star {
+    @apply w-6 h-6 cursor-pointer transition-colors duration-150;
+  }
+
+  .star-empty {
+    @apply text-concrete-400;
+  }
+
+  .star-filled {
+    @apply text-rust-500;
+  }
+
+  .star-hover {
+    @apply text-rust-400;
+  }
+
+  /* File Upload Zone */
+  .upload-zone {
+    @apply border-2 border-dashed border-concrete-400 p-8;
+    @apply flex flex-col items-center justify-center;
+    @apply transition-colors duration-150 cursor-pointer;
+    @apply hover:border-concrete-600 hover:bg-concrete-200;
+  }
+
+  .upload-zone-active {
+    @apply border-rust-500 bg-rust-50;
+  }
+
+  /* Pagination */
+  .pagination {
+    @apply flex items-center gap-1;
+  }
+
+  .pagination-btn {
+    @apply w-10 h-10 flex items-center justify-center;
+    @apply font-mono text-sm font-bold;
+    @apply border-2 border-concrete-300 bg-concrete-50;
+    @apply hover:bg-concrete-200 hover:border-concrete-400;
+    @apply transition-colors duration-150;
+    @apply disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .pagination-btn-active {
+    @apply bg-concrete-900 text-concrete-50 border-concrete-900;
+    @apply hover:bg-concrete-800;
+  }
+
+  /* Avatar */
+  .avatar {
+    @apply inline-flex items-center justify-center;
+    @apply bg-concrete-300 text-concrete-700 font-mono font-bold uppercase;
+    @apply border-2 border-concrete-400;
+  }
+
+  .avatar-sm { @apply w-8 h-8 text-xs; }
+  .avatar-md { @apply w-10 h-10 text-sm; }
+  .avatar-lg { @apply w-12 h-12 text-base; }
+  .avatar-xl { @apply w-16 h-16 text-lg; }
+
+  /* Tag/Chip - base styles expanded */
+  .tag {
+    @apply inline-flex items-center gap-1 px-2 py-1;
+    @apply font-mono text-xs font-medium;
+    @apply bg-concrete-200 text-concrete-700 border border-concrete-400;
+    @apply hover:bg-concrete-300;
+    @apply transition-colors duration-150;
+  }
+
+  .tag-removable {
+    @apply inline-flex items-center gap-1 px-2 py-1 pr-1;
+    @apply font-mono text-xs font-medium;
+    @apply bg-concrete-200 text-concrete-700 border border-concrete-400;
+    @apply hover:bg-concrete-300;
+    @apply transition-colors duration-150;
+  }
+
+  /* Skeleton Loading */
+  .skeleton {
+    @apply bg-concrete-300 animate-pulse;
+  }
+
+  /* Empty State */
+  .empty-state {
+    @apply py-12 text-center;
+  }
+
+  .empty-state-icon {
+    @apply w-16 h-16 mx-auto mb-4 text-concrete-400;
+  }
+
+  .empty-state-title {
+    @apply font-mono text-lg font-bold uppercase text-concrete-600;
+  }
+
+  .empty-state-text {
+    @apply mt-2 text-concrete-500;
+  }
+
+  /* Sidebar - base styles expanded */
+  .sidebar {
+    @apply w-64 bg-concrete-200 border-r-2 border-concrete-300;
+    @apply min-h-screen;
+  }
+
+  .sidebar-link {
+    @apply block px-4 py-3 font-mono text-sm font-medium uppercase tracking-wide;
+    @apply text-concrete-600 border-l-4 border-transparent;
+    @apply hover:bg-concrete-300 hover:text-concrete-900;
+    @apply transition-colors duration-150;
+  }
+
+  .sidebar-link-active {
+    @apply block px-4 py-3 font-mono text-sm font-medium uppercase tracking-wide;
+    @apply border-l-4;
+    @apply transition-colors duration-150;
+    @apply bg-concrete-300 text-concrete-900;
+    @apply border-l-rust-500;
+  }
+
+  /* Tooltip */
+  .tooltip {
+    @apply absolute z-50 px-3 py-2;
+    @apply bg-concrete-900 text-concrete-50 text-sm font-sans;
+    @apply border-2 border-concrete-900;
+  }
+}
+
+/* Utility Layer */
+@layer utilities {
+  /* Text utilities */
+  .text-mono {
+    @apply font-mono;
+  }
+
+  /* Border utilities */
+  .border-brutal {
+    @apply border-2 border-concrete-900;
+  }
+
+  /* Shadow utilities */
+  .shadow-brutal {
+    @apply shadow-[4px_4px_0px_0px] shadow-concrete-900;
+  }
+
+  .shadow-brutal-sm {
+    @apply shadow-[2px_2px_0px_0px] shadow-concrete-900;
+  }
+
+  .shadow-brutal-lg {
+    @apply shadow-[8px_8px_0px_0px] shadow-concrete-900;
+  }
+
+  /* Hover lift effect */
+  .hover-lift {
+    @apply transition-transform duration-150;
+    @apply hover:-translate-y-1;
+  }
+
+  /* Focus ring */
+  .focus-brutal {
+    @apply focus:outline-none focus:ring-2 focus:ring-concrete-900 focus:ring-offset-2;
+  }
+
+  /* Truncate multiline */
+  .line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .line-clamp-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* No scrollbar */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
